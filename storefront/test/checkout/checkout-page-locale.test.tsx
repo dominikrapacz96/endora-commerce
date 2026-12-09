@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import type { CartSummary } from '../../lib/api/cart';
+import { formatMoney } from '../../lib/i18n/money';
 
 /**
  * Issue #85 — the checkout page's own copy (headings, the note field, the
@@ -159,3 +160,24 @@ describe('checkout review net-sum label — issue #853', () => {
     expect(html).not.toContain(bare);
   });
 });
+
+describe('checkout review amounts — issue #2387', () => {
+  // `.b2b-account__table th` is uppercase; amounts must sit in <td> so zł
+  // stays zł (not ZŁ) under that stylesheet.
+  it('puts formatted totals in td cells, not th', async () => {
+    locale = 'pl-PL';
+    const html = await render();
+    const subtotal = formatMoney(30, 'PLN', 'pl-PL');
+    const discount = formatMoney(3, 'PLN', 'pl-PL');
+    const total = formatMoney(27, 'PLN', 'pl-PL');
+    expect(html).toContain(`<td class="text-right">${subtotal}</td>`);
+    expect(html).toContain(`<td class="text-right">−${discount}</td>`);
+    expect(html).toContain(`<td class="text-right"><strong>${total}</strong></td>`);
+    expect(html).not.toMatch(new RegExp(`<th[^>]*>\\s*${escapeRegExp(subtotal)}`));
+    expect(html).not.toMatch(new RegExp(`<th[^>]*>\\s*−?${escapeRegExp(discount)}`));
+  });
+});
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

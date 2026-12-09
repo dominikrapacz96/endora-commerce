@@ -7,6 +7,7 @@ import {
   resolveShippingMethodRenderer,
 } from '../../lib/shipping-renderers/registry';
 import type { DeliveryMethodSummary } from '../../lib/api/methods';
+import { formatMoney } from '../../lib/i18n/money';
 
 /**
  * T027 / T048 (US2 / US6) — the storefront Shipping methods section renders
@@ -36,11 +37,15 @@ const method = (
 describe('ShippingMethods section', () => {
   it('renders one radio per eligible method with its name and cost', () => {
     const html = renderToString(
-      <ShippingMethods methods={[method('d1', 'Courier'), method('d2', 'Pickup')]} />,
+      <ShippingMethods
+        methods={[method('d1', 'Courier'), method('d2', 'Pickup')]}
+        locale="en-US"
+      />,
     );
     expect(html).toContain('Courier');
     expect(html).toContain('Pickup');
-    expect(html).toContain('15.00 PLN');
+    expect(html).toContain(formatMoney(15, 'PLN', 'en-US'));
+    expect(html).not.toContain('15.00 PLN');
     expect(html).toContain('name="deliveryMethodId"');
   });
 
@@ -54,6 +59,17 @@ describe('ShippingMethods section', () => {
     const html = renderToString(<ShippingMethods methods={[]} locale="pl-PL" />);
     expect(html).toContain('Metoda dostawy');
     expect(html).toContain('Brak dostępnych metod dostawy');
+  });
+
+  // Issue #2387 — delivery cost uses formatMoney with the page locale, same as
+  // the checkout lines and totals (not `toFixed(2) + currency code`).
+  it('formats the delivery cost with formatMoney for pl-PL (issue #2387)', () => {
+    const html = renderToString(
+      <ShippingMethods methods={[method('d1', 'Domestic courier')]} locale="pl-PL" />,
+    );
+    expect(html).toContain(formatMoney(15, 'PLN', 'pl-PL'));
+    expect(html).not.toContain('15.00 PLN');
+    expect(html).not.toContain('15.00');
   });
 });
 
@@ -138,6 +154,6 @@ describe('a courier fragment nobody copied in', () => {
     expect(html).toContain('InPost Parcel Locker');
     expect(html).toContain('InPost Courier');
     expect(html).toContain('value="locker-1"');
-    expect(html).toContain('15.00 PLN');
+    expect(html).toContain(formatMoney(15, 'PLN', 'en-US'));
   });
 });

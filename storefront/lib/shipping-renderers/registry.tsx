@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DeliveryMethodSummary } from '../api/methods';
 import { tForLocale } from '../i18n/messages';
+import { formatMoney } from '../i18n/money';
 import { methodName } from '../checkout/method-name';
 
 /**
@@ -45,7 +46,8 @@ export const DefaultShippingMethodRenderer: ShippingMethodRenderer = ({
       />{' '}
       {methodName(method.name, locale)}
       {method.cost.amount > 0 ? (
-        <span className="muted">{` — ${method.cost.amount.toFixed(2)} ${method.cost.currency}`}</span>
+        // Issue #2387 — same formatMoney path as checkout lines and totals.
+        <span className="muted">{` — ${formatMoney(method.cost.amount, method.cost.currency, locale)}`}</span>
       ) : (
         <span className="muted">{` — ${t('checkout.shipping.free')}`}</span>
       )}

@@ -382,9 +382,11 @@ export default async function CheckoutPage(_props: {
                 <th colSpan={2} scope="row" className="text-right">
                   {tr('commerce.common.subtotal')}
                 </th>
-                <th className="text-right">
+                {/* Issue #2387 — amounts in <td>; <th> inherits uppercase from
+                    `.b2b-account__table th` and turns zł into ZŁ. */}
+                <td className="text-right">
                   {formatMoney(cart.subtotal.amount, cart.subtotal.currency, locale)}
-                </th>
+                </td>
               </tr>
               {cart.discount ? (
                 <tr>
@@ -393,9 +395,9 @@ export default async function CheckoutPage(_props: {
                       ? format(tr('commerce.common.discountWithCode'), { code: cart.discount.code })
                       : tr('commerce.common.discount')}
                   </th>
-                  <th className="text-right">
+                  <td className="text-right">
                     −{formatMoney(cart.discount.amount, cart.discount.currency, locale)}
-                  </th>
+                  </td>
                 </tr>
               ) : null}
               {/* Issue #853: the review sums net amounts, so its last row is the
@@ -405,11 +407,11 @@ export default async function CheckoutPage(_props: {
                   <th colSpan={2} scope="row" className="text-right">
                     <strong>{tr('commerce.checkout.netTotal')}</strong>
                   </th>
-                  <th className="text-right">
+                  <td className="text-right">
                     <strong>
                       {formatMoney(cart.grandTotal.amount, cart.grandTotal.currency, locale)}
                     </strong>
-                  </th>
+                  </td>
                 </tr>
               ) : null}
             </tbody>
